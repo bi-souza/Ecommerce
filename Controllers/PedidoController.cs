@@ -25,14 +25,12 @@ namespace Ecommerce.Controllers
             var clienteId = HttpContext.Session.GetInt32("ClienteId");
             var papel     = HttpContext.Session.GetString("Papel");
 
-            // Bloqueia admin de fechar pedido nesse fluxo
             if (papel == "Admin")
             {
                 TempData["ModalMsg"] = "Você não pode finalizar pedidos neste fluxo. Por favor, acesse com uma conta de Cliente para efetuar a compra.";
                 return RedirectToAction("Index", "Carrinho");
             }
 
-            // Se não tiver cliente logado, manda pro login
             if (clienteId is null)
             {
                 TempData["Msg"] = "Faça login para finalizar a compra.";
@@ -78,7 +76,6 @@ namespace Ecommerce.Controllers
             return View(vm);
         }
 
-
         [HttpPost]
         [RequireLogin]
         public IActionResult ConfirmarPagamento()
@@ -120,7 +117,6 @@ namespace Ecommerce.Controllers
             return RedirectToAction("Confirmado");
         }
 
-
         [RequireLogin]
         public IActionResult Confirmado()
         {
@@ -139,9 +135,9 @@ namespace Ecommerce.Controllers
             }
 
             var lista = _pedidoRepository.ObterHistorico(clienteId.Value);
+
             return View(lista);
         }
-
 
         private List<CartItem> ReadCart()
         {

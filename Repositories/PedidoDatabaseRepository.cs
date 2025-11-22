@@ -133,21 +133,16 @@ namespace Ecommerce.Repositories
             {
                 lista.Add(new HistoricoPedido
                 {
-                    IdPedido        = reader.GetInt32(0),          // IdPedido
-                    DataPedido      = reader.GetDateTime(1),       // DataPedido
-                    StatusPedido    = reader.GetString(2),         // StatusPedido
-                    Produtos        = reader.IsDBNull(3)           // Produtos (string agregada)
-                                        ? string.Empty
-                                        : reader.GetString(3),
-                    QuantidadeItens = reader.IsDBNull(4)           // Quantidade total de itens
-                                        ? 0
-                                        : reader.GetInt32(4),
-                    ValorTotal      = reader.GetDecimal(5)         // ValorTotal (decimal)
+                    IdPedido        = reader.GetInt32(0),
+                    DataPedido      = reader.GetDateTime(1),
+                    StatusPedido    = reader.GetString(2),
+                    Produtos        = reader.IsDBNull(3) ? "" : reader.GetString(3),
+                    QuantidadeItens = reader.IsDBNull(4) ? 0  : reader.GetInt32(4),
+                    ValorTotal      = reader.GetDecimal(5)
                 });
             }
 
             return lista;
         }
-
     }
 }

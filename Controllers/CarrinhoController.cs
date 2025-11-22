@@ -38,7 +38,7 @@ namespace Ecommerce.Controllers
         [RequireLogin]
         public ActionResult Create(CartItem form, string? returnUrl)
         {
-            var p = repository.Read(form.IdProduto); 
+            var p = repository.Read(form.IdProduto);
             if (p == null) return RedirectToAction("Index", "Home");
 
             var json = HttpContext.Session.GetString("CART");
@@ -50,7 +50,8 @@ namespace Ecommerce.Controllers
 
             if (qtd > p.Estoque)
             {
-                TempData["Msg"] = $"Estoque insuficiente para '{p.NomeProduto}'. Disponível: {p.Estoque} unidades.";
+                TempData["Msg"] =
+                    $"Estoque insuficiente para '{p.NomeProduto}'. Disponível: {p.Estoque} unidades.";
 
                 if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                     return Redirect(returnUrl);
@@ -63,11 +64,11 @@ namespace Ecommerce.Controllers
             {
                 cart.Add(new CartItem
                 {
-                    IdProduto     = p.IdProduto,
-                    NomeProduto   = p.NomeProduto,
+                    IdProduto = p.IdProduto,
+                    NomeProduto = p.NomeProduto,
                     PrecoUnitario = p.Preco,
-                    Quantidade    = qtd,
-                    ImagemUrl     = p.ImagemUrl
+                    Quantidade = qtd,
+                    ImagemUrl = p.ImagemUrl
                 });
             }
             else
@@ -115,8 +116,27 @@ namespace Ecommerce.Controllers
             var item = cart.FirstOrDefault(i => i.IdProduto == id);
             if (item != null)
             {
-                item.Quantidade = form.Quantidade < 1 ? 1 : form.Quantidade;
+                var p = repository.Read(id);
+                if (p == null)
+                {
+                    TempData["Msg"] = "Erro: Produto não encontrado no catálogo.";
+                    return RedirectToAction("Index");
+                }
+
+                var novaQuantidade = form.Quantidade < 1 ? 1 : form.Quantidade;
+
+                if (novaQuantidade > p.Estoque)
+                {
+                    TempData["Msg"] =
+                        $"Estoque insuficiente para '{p.NomeProduto}'. Disponível: {p.Estoque} unidades.";
+
+                    return RedirectToAction("Index");
+                }
+
+                item.Quantidade = novaQuantidade;
+
                 HttpContext.Session.SetString("CART", JsonSerializer.Serialize(cart));
+                TempData["Msg"] = "Quantidade do produto atualizada com sucesso.";
             }
 
             return RedirectToAction("Index");
