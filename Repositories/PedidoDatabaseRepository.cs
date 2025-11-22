@@ -78,7 +78,7 @@ namespace Ecommerce.Repositories
             {
                 using (var updCmd = new SqlCommand(@"
                     UPDATE Pedidos 
-                    SET StatusPedido = 'Concluído' 
+                    SET StatusPedido = 'Concluído'
                     WHERE IdPedido = @id;", conn, tx))
                 {
                     updCmd.Parameters.AddWithValue("@id", pedidoId);
@@ -103,20 +103,29 @@ namespace Ecommerce.Repositories
         {
             var lista = new List<HistoricoPedido>();
 
-            using var cmd = new SqlCommand(@"
-                SELECT 
+            var sql = @"
+                SELECT
+                    p.IdPedido,                                       
+                    p.DataPedido,                                     
+                    p.StatusPedido,                                   
+                    STRING_AGG(
+                        CONCAT(pr.NomeProduto, ' (x', ip.Quantidade, ')'),
+                        ', '
+                    ) AS Produtos,                                    
+                    SUM(ip.Quantidade)       AS QuantidadeItens,      
+                    p.ValorTotal             AS ValorTotal            
+                FROM Pedidos p
+                LEFT JOIN ItensPedido ip ON ip.PedidoId  = p.IdPedido
+                LEFT JOIN Produtos    pr ON pr.IdProduto = ip.ProdutoId
+                WHERE p.ClienteId = @cliente
+                GROUP BY
                     p.IdPedido,
                     p.DataPedido,
-                    p.ValorTotal,
                     p.StatusPedido,
-                    COUNT(i.PedidoId) AS QuantidadeItens
-                FROM Pedidos p
-                LEFT JOIN ItensPedido i ON i.PedidoId = p.IdPedido
-                WHERE p.ClienteId = @cliente
-                GROUP BY 
-                    p.IdPedido, p.DataPedido, p.ValorTotal, p.StatusPedido
-                ORDER BY p.DataPedido DESC;", conn);
+                    p.ValorTotal
+                ORDER BY p.DataPedido DESC;";
 
+            using var cmd = new SqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("@cliente", clienteId);
 
             using var reader = cmd.ExecuteReader();
@@ -126,9 +135,10 @@ namespace Ecommerce.Repositories
                 {
                     IdPedido        = reader.GetInt32(0),
                     DataPedido      = reader.GetDateTime(1),
-                    ValorTotal      = reader.GetDecimal(2),
-                    StatusPedido    = reader.GetString(3),
-                    QuantidadeItens = reader.GetInt32(4)
+                    StatusPedido    = reader.GetString(2),
+                    Produtos        = reader.IsDBNull(3) ? "" : reader.GetString(3),
+                    QuantidadeItens = reader.IsDBNull(4) ? 0  : reader.GetInt32(4),
+                    ValorTotal      = reader.GetDecimal(5)
                 });
             }
 

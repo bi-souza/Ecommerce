@@ -39,10 +39,16 @@ namespace Ecommerce.Controllers
         public ActionResult Create(CartItem form, string? returnUrl)
         {
             var p = repository.Read(form.IdProduto);
-            if (p == null)
-                return RedirectToAction("Index", "Home");
+            if (p == null) return RedirectToAction("Index", "Home");
 
-            if (form.Quantidade > p.Estoque)
+            var json = HttpContext.Session.GetString("CART");
+            var cart = string.IsNullOrEmpty(json)
+                ? new List<CartItem>()
+                : (JsonSerializer.Deserialize<List<CartItem>>(json) ?? new List<CartItem>());
+
+            var qtd = form.Quantidade < 1 ? 1 : form.Quantidade;
+
+            if (qtd > p.Estoque)
             {
                 TempData["Msg"] =
                     $"Estoque insuficiente para '{p.NomeProduto}'. Disponível: {p.Estoque} unidades.";
@@ -53,23 +59,16 @@ namespace Ecommerce.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            var json = HttpContext.Session.GetString("CART");
-            var cart = string.IsNullOrEmpty(json)
-                ? new List<CartItem>()
-                : (JsonSerializer.Deserialize<List<CartItem>>(json) ?? new List<CartItem>());
-
-            var qtd = form.Quantidade < 1 ? 1 : form.Quantidade;
-
             var item = cart.FirstOrDefault(i => i.IdProduto == p.IdProduto);
             if (item == null)
             {
                 cart.Add(new CartItem
                 {
-                    IdProduto     = p.IdProduto,
-                    NomeProduto   = p.NomeProduto,
+                    IdProduto = p.IdProduto,
+                    NomeProduto = p.NomeProduto,
                     PrecoUnitario = p.Preco,
-                    Quantidade    = qtd,
-                    ImagemUrl     = p.ImagemUrl
+                    Quantidade = qtd,
+                    ImagemUrl = p.ImagemUrl
                 });
             }
             else
@@ -83,7 +82,11 @@ namespace Ecommerce.Controllers
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
 
-            return RedirectToAction("Index", "Produto");
+            var referer = Request.Headers["Referer"].ToString();
+            if (!string.IsNullOrWhiteSpace(referer))
+                return Redirect(referer);
+
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpGet]
@@ -113,30 +116,27 @@ namespace Ecommerce.Controllers
             var item = cart.FirstOrDefault(i => i.IdProduto == id);
             if (item != null)
             {
-                
-                var p = repository.Read(id); 
-                
-                if (p == null) 
+                var p = repository.Read(id);
+                if (p == null)
                 {
                     TempData["Msg"] = "Erro: Produto não encontrado no catálogo.";
                     return RedirectToAction("Index");
                 }
 
                 var novaQuantidade = form.Quantidade < 1 ? 1 : form.Quantidade;
-                
+
                 if (novaQuantidade > p.Estoque)
                 {
-                    
                     TempData["Msg"] =
                         $"Estoque insuficiente para '{p.NomeProduto}'. Disponível: {p.Estoque} unidades.";
-                    
+
                     return RedirectToAction("Index");
-                }                
-                
-                item.Quantidade = novaQuantidade; 
+                }
+
+                item.Quantidade = novaQuantidade;
 
                 HttpContext.Session.SetString("CART", JsonSerializer.Serialize(cart));
-                TempData["Msg"] = "Quantidade do produto atualizada com sucesso."; 
+                TempData["Msg"] = "Quantidade do produto atualizada com sucesso.";
             }
 
             return RedirectToAction("Index");

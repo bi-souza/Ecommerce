@@ -4,8 +4,6 @@ using Ecommerce.Models;
 using Ecommerce.Services;
 using Ecommerce.Repositories;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Data.SqlClient;
-using System.Data;
 
 namespace Ecommerce.Controllers
 {
@@ -27,14 +25,12 @@ namespace Ecommerce.Controllers
             var clienteId = HttpContext.Session.GetInt32("ClienteId");
             var papel     = HttpContext.Session.GetString("Papel");
 
-            // Bloqueia admin de fechar pedido nesse fluxo
             if (papel == "Admin")
             {
                 TempData["ModalMsg"] = "Você não pode finalizar pedidos neste fluxo. Por favor, acesse com uma conta de Cliente para efetuar a compra.";
                 return RedirectToAction("Index", "Carrinho");
             }
 
-            // Se não tiver cliente logado, manda pro login
             if (clienteId is null)
             {
                 TempData["Msg"] = "Faça login para finalizar a compra.";
@@ -80,7 +76,6 @@ namespace Ecommerce.Controllers
             return View(vm);
         }
 
-
         [HttpPost]
         [RequireLogin]
         public IActionResult ConfirmarPagamento()
@@ -122,7 +117,6 @@ namespace Ecommerce.Controllers
             return RedirectToAction("Confirmado");
         }
 
-
         [RequireLogin]
         public IActionResult Confirmado()
         {
@@ -140,54 +134,7 @@ namespace Ecommerce.Controllers
                 return RedirectToAction("Login", "Cliente");
             }
 
-            var cfg = HttpContext.RequestServices.GetService(typeof(IConfiguration)) as IConfiguration
-                      ?? throw new InvalidOperationException("IConfiguration não disponível.");
-
-            var cs = cfg.GetConnectionString("default")
-                     ?? throw new InvalidOperationException("ConnectionString 'default' não encontrada.");
-
-            var lista = new List<HistoricoPedido>();
-
-            using (var con = new SqlConnection(cs))
-            {
-                con.Open();
-
-                var sql = @"
-                    SELECT 
-                        p.IdPedido,
-                        p.DataPedido,
-                        p.Valortotal,
-                        p.StatusPedido,
-                        COUNT(i.PedidoId) AS QuantidadeItens
-                    FROM Pedidos p
-                    LEFT JOIN ItensPedido i ON i.PedidoId = p.IdPedido
-                    WHERE p.ClienteId = @cliente
-                    GROUP BY 
-                        p.IdPedido, p.DataPedido, p.Valortotal, p.StatusPedido
-                    ORDER BY p.DataPedido DESC;";
-
-                using (var cmd = new SqlCommand(sql, con))
-                {
-                    cmd.Parameters.AddWithValue("@cliente", clienteId.Value);
-
-                    using (var reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            var vm = new HistoricoPedido
-                            {
-                                IdPedido        = reader.GetInt32(0),
-                                DataPedido      = reader.GetDateTime(1),
-                                ValorTotal      = reader.GetDecimal(2),
-                                StatusPedido    = reader.GetString(3),
-                                QuantidadeItens = reader.GetInt32(4)
-                            };
-
-                            lista.Add(vm);
-                        }
-                    }
-                }
-            }
+            var lista = _pedidoRepository.ObterHistorico(clienteId.Value);
 
             return View(lista);
         }
