@@ -67,7 +67,8 @@
                         var nomeAdminSessao   = Context.Session.GetString("NomeAdmin");
                         
                         // 2. DETERMINAR SE ALGUÉM ESTÁ LOGADO
-                        bool isUserLoggedIn = !string.IsNullOrEmpty(nomeClienteSessao) || !string.IsNullOrEmpty(nomeAdminSessao);
+                        bool isAdmin = !string.IsNullOrEmpty(nomeAdminSessao);
+                        bool isUserLoggedIn = !string.IsNullOrEmpty(nomeClienteSessao) || isAdmin;
                                                
                         string carrinhoController = "Carrinho";
                         string carrinhoAction = "Index";
@@ -76,11 +77,9 @@
                         {
                             carrinhoController = "Auth";
                             carrinhoAction = "Login";
-                        }            
-                        
-                               
-                        
-                        
+                        }                                
+                             
+                                                
                     }
 
                     
@@ -109,9 +108,17 @@
                         }
 
                         <div class="d-flex align-items-start me-3">
-                            <a asp-controller="Cliente" asp-action="Perfil" class="nav-link p-0" 
-                            title="@tituloLink" style="margin-right: 5px; margin-top: 3px;">
-                                <i class="fa fa-user-circle fa-2x"></i>
+                            <a asp-controller="@perfilController" asp-action="@perfilAction" 
+                                class="nav-link p-0" title="@tituloLink" style="margin-right: 5px; margin-top: 3px;">
+                                
+                                @if (!string.IsNullOrEmpty(nomeAdminSessao))
+                                {
+                                    <i class="fa fa-user-circle fa-2x text-warning"></i>
+                                }
+                                else
+                                {
+                                    <i class="fa fa-user-circle fa-2x"></i>
+                                }
                             </a>
 
                             <div class="d-flex flex-column align-items-start justify-content-center">
@@ -145,15 +152,18 @@
                             <span>Meu</span>
                             <strong>Carrinho</strong>
                         </div>
-                    </a>
-                    <a class="nav-link d-flex align-items-center ms-3" asp-controller="Pedido" asp-action="Historico">
-                        <i class="fa fa-box fa-2x me-2"></i>
-                        <div class="d-flex flex-column" style="line-height: 1.2; font-size: 0.9em;">
-                            <span>Meus</span>
-                            <strong>Pedidos</strong>
-                        </div>
-                    </a>
-
+                    </a>                  
+                   
+                    @if (isUserLoggedIn && !isAdmin) // Exibe Meus Pedidos SOMENTE se estiver logado E NÃO FOR Admin
+                    {
+                        <a class="nav-link d-flex align-items-center ms-3" asp-controller="Pedido" asp-action="Historico">
+                            <i class="fa fa-box fa-2x me-2"></i>
+                            <div class="d-flex flex-column" style="line-height: 1.2; font-size: 0.9em;">
+                                <span>Meus</span>
+                                <strong>Pedidos</strong>
+                            </div>
+                        </a>
+                    }
                     
                 </div>
             </div>
