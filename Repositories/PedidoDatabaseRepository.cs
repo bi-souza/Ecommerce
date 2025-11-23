@@ -22,8 +22,7 @@ namespace Ecommerce.Repositories
             cmd.Parameters.AddWithValue("@ClienteId", clienteId);
             cmd.Parameters.AddWithValue("@ProdutoId", produtoId);
 
-            var result = cmd.ExecuteScalar();
-            var count = result is int i ? i : Convert.ToInt32(result);
+            int count = (int)cmd.ExecuteScalar();
 
             return count > 0;
         }

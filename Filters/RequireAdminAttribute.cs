@@ -14,7 +14,7 @@ namespace Ecommerce.Filters
             if (string.IsNullOrEmpty(papel) || papel != "Admin")
             {              
                 
-                context.Result = new RedirectResult("/Auth/Login");                    
+                context.Result = new RedirectResult("/Auth/Login");                   
                 
             }
             
