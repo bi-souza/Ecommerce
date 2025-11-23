@@ -316,17 +316,16 @@ public class ProdutoDatabaseRepository : DbConnection, IProdutoRepository
         return null; 
     }
 
-    public List<EstoqueCriticoViewModel> ReadEstoqueCritico(int nivelMinimo, int diasRecentes)
+    public List<EstoqueDemandaViewModel> ReadEstoqueDemanda(int diasRecentes)
     {
         
-        List<EstoqueCriticoViewModel> lista = new List<EstoqueCriticoViewModel>();        
+        List<EstoqueDemandaViewModel> lista = new List<EstoqueDemandaViewModel>();        
         
         SqlCommand cmd = new SqlCommand();
         cmd.Connection = conn; 
         
-        cmd.CommandText = "SELECT * FROM dbo.estoqueCritico(@NivelMinimoEstoque, @DiasRecentes)";
+        cmd.CommandText = "SELECT * FROM dbo.EstoqueDemanda(@DiasRecentes)";
         
-        cmd.Parameters.AddWithValue("@NivelMinimoEstoque", nivelMinimo);
         cmd.Parameters.AddWithValue("@DiasRecentes", diasRecentes);
         
         using (SqlDataReader reader = cmd.ExecuteReader())
@@ -334,20 +333,17 @@ public class ProdutoDatabaseRepository : DbConnection, IProdutoRepository
             while (reader.Read())
             {
                 
-                lista.Add(new EstoqueCriticoViewModel
+                lista.Add(new EstoqueDemandaViewModel
                 {
                     IdProduto = (int)reader["IdProduto"],
                     NomeProduto = (string)reader["NomeProduto"],                    
                     NomeCategoria = (string)reader["NomeCategoria"],
                     EstoqueAtual = (int)reader["EstoqueAtual"],                    
                     QuantidadeVendidaRecente = (int)reader["QuantidadeVendidaRecente"],
-                    DiasDeCobertura = reader["DiasDeCobertura"] == DBNull.Value 
-                            ? null 
-                            : (decimal)reader["DiasDeCobertura"]
+                    
                 });
             }
-        }
-        
+        }        
         return lista;
     }
 

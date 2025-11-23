@@ -22,24 +22,21 @@ namespace Ecommerce.Controllers;
         
         [HttpGet]
         [RequireAdmin] 
-        public IActionResult EstoqueCritico()
+        public IActionResult EstoqueDemanda()
         {
             return View(new EstoqueInputViewModel());
         }
 
         [HttpPost]
         [RequireAdmin]    
-        public ActionResult EstoqueCritico(EstoqueInputViewModel inputModel)
+        public ActionResult EstoqueDemanda(EstoqueInputViewModel inputModel)
         {        
             if (!ModelState.IsValid)
             {                
                 return View(inputModel); 
             }            
             
-            var relatorio = produtoRepository.ReadEstoqueCritico(
-                inputModel.NivelMinimo, 
-                inputModel.DiasRecentes
-            );
+            var relatorio = produtoRepository.ReadEstoqueDemanda(inputModel.DiasRecentes);
             
             ViewBag.Relatorio = relatorio;             
             
