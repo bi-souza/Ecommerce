@@ -344,7 +344,7 @@ END
 GO
 
 -- FUNÇÃO DO TIPO TABLE PARA O RELATÓRIO ESTOQUE X DEMANDA
-CREATE FUNCTION estoqueCritico (@NivelMinimoEstoque INT, @DiasRecentes INT)
+CREATE FUNCTION EstoqueDemanda (@DiasRecentes INT)
 RETURNS TABLE
 AS
 RETURN
@@ -353,37 +353,22 @@ RETURN
         P.IdProduto,
         P.NomeProduto,
         C.NomeCategoria,
-        P.Estoque AS EstoqueAtual,        
+        P.Estoque AS EstoqueAtual,        
         
+        -- Cálculo da Quantidade Vendida Recente mantido
         ISNULL(SUM(CASE
-			WHEN @DiasRecentes = 0 THEN 0
-            WHEN PE.DataPedido >= DATEADD(day, -@DiasRecentes, GETDATE()) THEN IP.Quantidade
-            ELSE 0
-        END), 0) AS QuantidadeVendidaRecente,        
+            WHEN @DiasRecentes = 0 THEN 0
+            WHEN PE.DataPedido >= DATEADD(day, -@DiasRecentes, GETDATE()) THEN IP.Quantidade
+            ELSE 0
+        END), 0) AS QuantidadeVendidaRecente        
         
-        CASE             
-            WHEN ISNULL(SUM(CASE
-				WHEN @DiasRecentes = 0 THEN 0
-                WHEN PE.DataPedido >= DATEADD(day, -@DiasRecentes, GETDATE()) THEN IP.Quantidade
-                ELSE 0
-            END), 0) = 0 THEN NULL            
-            
-            ELSE CAST(P.Estoque AS DECIMAL(10, 2)) / (
-                CAST(ISNULL(SUM(CASE
-					WHEN PE.DataPedido >= DATEADD(day, -@DiasRecentes, GETDATE()) THEN IP.Quantidade
-                    ELSE 0
-                END), 0) AS DECIMAL(10, 2)) / @DiasRecentes
-            )
-        END AS DiasDeCobertura
-
     FROM Produtos AS P
     INNER JOIN Categorias AS C ON P.CategoriaId = C.IdCategoria
     LEFT JOIN ItensPedido AS IP ON P.IdProduto = IP.ProdutoId
     LEFT JOIN Pedidos AS PE ON IP.PedidoId = PE.IdPedido
-    WHERE 
-        P.Estoque <= @NivelMinimoEstoque 
+    -- Cláusula WHERE P.Estoque <= @NivelMinimoEstoque removida
     GROUP BY
-        P.IdProduto, P.NomeProduto, C.NomeCategoria, P.Estoque
+        P.IdProduto, P.NomeProduto, C.NomeCategoria, P.Estoque
 );
 
 -- FUNÇÃO ESCALAR PARA CALCULAR A MÉDIA DE AVALIAÇÕES
