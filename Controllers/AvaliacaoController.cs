@@ -22,6 +22,13 @@ public class AvaliacaoController : Controller
 
         model.ClienteId = clienteId;
 
+        bool comprouProduto = pedidoRepository.ClienteComprouProduto(model.ClienteId, model.ProdutoId);
+
+        if (!comprouProduto)
+        {
+            return RedirectToAction("Detalhes", "Produto", new { id = model.ProdutoId });
+        }
+
         repository.Create(model);
 
         return RedirectToAction("Detalhes", "Produto", new { id = model.ProdutoId });

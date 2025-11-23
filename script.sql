@@ -296,16 +296,16 @@ VALUES (@Pedido9, 38.00, 'Débito');
 
 -- 10º Pedido
 INSERT INTO Pedidos (ClienteId, ValorTotal, StatusPedido)
-VALUES (2, 67.80, 'Concluído');
+VALUES (3, 31.80, 'Concluído');
 
 DECLARE @Pedido10 INT = SCOPE_IDENTITY();
 
 INSERT INTO ItensPedido (PedidoId, ProdutoId, Quantidade, PrecoUnit, ValorItem)
-VALUES (@Pedido10, 5, 1, 49.90, 49.90),
-       (@Pedido10, 9, 1, 19.90, 19.90);
+VALUES (@Pedido10, 3, 2, 9.80, 19.60),
+       (@Pedido10, 4, 1, 18.00, 18.00);
 
 INSERT INTO Pagamentos (PedidoId, ValorPago, TipoPagamento)
-VALUES (@Pedido10, 67.80, 'Crédito');
+VALUES (@Pedido10, 31.80, 'Crédito');
 
 -- INSERIR AVALIAÇÕES
 -- 1ª Avaliação
@@ -353,9 +353,8 @@ RETURN
         P.IdProduto,
         P.NomeProduto,
         C.NomeCategoria,
-        P.Estoque AS EstoqueAtual,        
+        P.Estoque AS EstoqueAtual,       
         
-        -- Cálculo da Quantidade Vendida Recente mantido
         ISNULL(SUM(CASE
             WHEN @DiasRecentes = 0 THEN 0
             WHEN PE.DataPedido >= DATEADD(day, -@DiasRecentes, GETDATE()) THEN IP.Quantidade
@@ -366,7 +365,6 @@ RETURN
     INNER JOIN Categorias AS C ON P.CategoriaId = C.IdCategoria
     LEFT JOIN ItensPedido AS IP ON P.IdProduto = IP.ProdutoId
     LEFT JOIN Pedidos AS PE ON IP.PedidoId = PE.IdPedido
-    -- Cláusula WHERE P.Estoque <= @NivelMinimoEstoque removida
     GROUP BY
         P.IdProduto, P.NomeProduto, C.NomeCategoria, P.Estoque
 );
