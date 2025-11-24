@@ -9,5 +9,6 @@ namespace Ecommerce.Repositories
         int CriarPedidoComItens(int clienteId, decimal total, List<CartItem> cart);
         void ConfirmarPagamento(int pedidoId);
         IEnumerable<HistoricoPedido> ObterHistorico(int clienteId);
+        List<SeparacaoPedidoViewModel> ObterPedidosParaSeparacao(DateTime data);
     }
 }

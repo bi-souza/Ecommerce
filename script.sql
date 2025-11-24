@@ -383,3 +383,36 @@ BEGIN
     RETURN @Media; 
 END 
 
+-- VIEW PARA RELATÓRIO DOS PEDIDOS PARA SEPARAÇÃO
+CREATE VIEW vw_RelatorioSeparacaoPedidos
+AS
+SELECT 
+    pe.IdPedido,   
+    FORMAT(pe.DataPedido, 'dd/MM/yyyy HH:mm') as DataVisual,    
+    pe.DataPedido, 
+    p.Nome AS Cliente,
+    P.Cpf as CPF,
+    prod.NomeProduto,
+    ip.Quantidade,
+    PE.ValorTotal AS ValorTotalPedido,
+    pe.StatusPedido AS StatusPedido
+FROM Pedidos pe
+    JOIN Clientes c ON pe.ClienteId = c.IdCliente
+    JOIN Pessoas p ON c.IdCliente = p.IdPessoa
+    JOIN ItensPedido ip ON pe.IdPedido = ip.PedidoId
+    JOIN Produtos prod ON ip.ProdutoId = prod.IdProduto
+WHERE 
+    pe.StatusPedido = 'Concluído';
+GO
+
+SELECT 
+    IdPedido, 
+    DataVisual, 
+    Cliente,
+    CPF,
+    NomeProduto, 
+    Quantidade, 
+    ValorTotalPedido,
+    StatusPedido 
+FROM vw_RelatorioSeparacaoPedidos
+ORDER BY DataPedido DESC;
