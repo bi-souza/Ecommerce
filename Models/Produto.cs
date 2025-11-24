@@ -8,7 +8,6 @@ public class Produto
 
     [Required(ErrorMessage = "O Preço é obrigatório.")]
     [Range(0.01, (double)decimal.MaxValue, ErrorMessage = "O preço deve ser maior que zero.")]
-    [RegularExpression(@"^\d{1,4},\d{2}$", ErrorMessage = "Insira um valor válido.")]
     public decimal Preco { get; set; }
 
     [Required(ErrorMessage = "O Estoque é obrigatório.")]
