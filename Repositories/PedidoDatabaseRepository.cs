@@ -143,5 +143,50 @@ namespace Ecommerce.Repositories
 
             return lista;
         }
+
+        public List<SeparacaoPedidoViewModel> ObterPedidosParaSeparacao(DateTime dataFiltro)
+        {         
+            List<SeparacaoPedidoViewModel> relatorio = new List<SeparacaoPedidoViewModel>();             
+            SqlCommand cmd = new SqlCommand();            
+            
+            cmd.Connection = conn;
+            cmd.CommandText = @"SELECT 
+                                    IdPedido, 
+                                    DataVisual, 
+                                    Cliente, 
+                                    CPF, 
+                                    NomeProduto, 
+                                    Quantidade, 
+                                    ValorTotalPedido, 
+                                    StatusPedido 
+                                FROM vw_RelatorioSeparacaoPedidos
+                                WHERE CAST(DataPedido AS DATE) = @data
+                                ORDER BY DataPedido DESC";
+            
+            cmd.Parameters.AddWithValue("@data", dataFiltro.Date);
+            
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    SeparacaoPedidoViewModel item = new SeparacaoPedidoViewModel();
+                    
+                    item.IdPedido = Convert.ToInt32(reader["IdPedido"]);
+                    item.DataVisual = reader["DataVisual"].ToString();
+                    item.Cliente = reader["Cliente"].ToString();
+                    item.Cpf = reader["CPF"].ToString();
+                    item.NomeProduto = reader["NomeProduto"].ToString();
+                    item.Quantidade = Convert.ToInt32(reader["Quantidade"]);
+                    item.ValorTotalPedido = Convert.ToDecimal(reader["ValorTotalPedido"]);
+                    item.StatusPedido = reader["StatusPedido"].ToString();
+
+                    relatorio.Add(item);
+                }
+            }
+            return relatorio;
+        }           
+        
+
+
     }
 }

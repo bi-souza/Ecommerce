@@ -9,10 +9,12 @@ namespace Ecommerce.Controllers;
     public class AdminController : Controller
     {
         private IProdutoRepository produtoRepository;
+        private IPedidoRepository pedidoRepository;
 
-        public AdminController(IProdutoRepository produtoRepository)
+        public AdminController(IProdutoRepository produtoRepository, IPedidoRepository pedidoRepository )
         {
              this.produtoRepository = produtoRepository;
+             this.pedidoRepository = pedidoRepository;
         }
         
         public ActionResult Dashboard()
@@ -22,7 +24,7 @@ namespace Ecommerce.Controllers;
         
         [HttpGet]
         [RequireAdmin] 
-        public IActionResult EstoqueDemanda()
+        public ActionResult EstoqueDemanda()
         {
             return View(new EstoqueInputViewModel());
         }
@@ -42,5 +44,22 @@ namespace Ecommerce.Controllers;
             
             return View(inputModel);
         }        
+
+        [HttpGet]
+        public ActionResult SeparacaoPedido(DateTime? data)
+        {            
+            if (!data.HasValue)
+            {           
+                ViewBag.DataAtual = "";
+                ViewBag.MensagemInicial = "Selecione uma data para gerar o relatório de separação.";     
+                return View(new List<SeparacaoPedidoViewModel>());
+            }
+            
+            var dados = pedidoRepository.ObterPedidosParaSeparacao(data.Value);
+                        
+            ViewBag.DataAtual = data.Value.ToString("yyyy-MM-dd");
+            
+            return View(dados);
+        }
         
     }
