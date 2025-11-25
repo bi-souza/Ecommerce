@@ -30,11 +30,14 @@
             <br/>
             
             <label>Nome do Produto:</label>
-            <input name="NomeProduto" class="form-control"/>
+            <input asp-for="NomeProduto" class="form-control" />
+            <span asp-validation-for="NomeProduto" class="text-danger"></span> 
             <br/>
 
             <label>Descrição:</label>
-            <textarea name="Descricao" class="form-control"></textarea>
+            <input asp-for="Descricao" class="form-control" />
+            <span asp-validation-for="Descricao" class="text-danger"></span>      
+
             <br/>
 
             <label asp-for="Preco"></label>
@@ -48,7 +51,8 @@
             <br/>
 
             <label>URL da Imagem:</label>
-            <input name="ImagemUrl" class="form-control"/>
+            <input asp-for="ImagemUrl" class="form-control" />
+            <span asp-validation-for="ImagemUrl" class="text-danger"></span> 
             <br/>            
 
             <label>Destaque:</label>
